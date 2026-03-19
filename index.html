@@ -1,0 +1,157 @@
+Here’s a cleaned‑up, standard index.html you can use for your Unity WebGL build. Adjust file names or paths only if your actual build folder is different.
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8" />
+    <title>Geometry Dash Lite</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #222;
+            font-family: Arial, sans-serif;
+        }
+
+        #gameContainer {
+            width: 100%;
+            height: 100%;
+            background: #000;
+        }
+
+        #loader {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #111;
+            color: #fff;
+        }
+
+        #loader .logo {
+            width: 128px;
+            height: 128px;
+            margin-bottom: 20px;
+        }
+
+        #loader .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        #loader .pos_progress {
+            width: 60%;
+            max-width: 400px;
+        }
+
+        #loader .progress {
+            position: relative;
+            width: 100%;
+            height: 32px;
+        }
+
+        #loader .posfull img.full {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #loader .posbox img.box_process {
+            height: 100%;
+            display: block;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer"></div>
+
+    <div id="loader">
+        <img class="logo" src="image/loading.png?v=1" alt="Loading" />
+        <div class="spinner"></div>
+
+        <div class="pos_progress">
+            <div class="progress">
+                <div class="posfull">
+                    <img class="full" src="image/process_bar_back.png" alt="Progress bar background" />
+                </div>
+                <div class="posbox">
+                    <img class="box_process" src="image/process_bar_front.png" alt="Progress bar" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- File merger config (if you really need it) -->
+    <script>
+        window.fileMergerConfig = {
+            files: [
+                { name: 'GeometryDashLite.data.unityweb',          parts: 2 },
+                { name: 'GeometryDashLite.wasm.code.unityweb',     parts: 1 },
+                { name: 'GeometryDashLite.wasm.framework.unityweb', parts: 1 },
+            ],
+            basePath: 'Build/',
+            debug: true
+        };
+    </script>
+
+    <!-- IMPORTANT: fixed URL (no spaces) -->
+    <script src="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@ac5cdfc0042aca584e72619375b4aca948a9243c/merge.js"></script>
+
+    <!-- Unity loader from your Build folder -->
+    <script src="Build/UnityLoader.js"></script>
+
+    <script>
+        function UnityProgress(gameInstance, progress) {
+            if (!gameInstance.Module) {
+                return;
+            }
+
+            const loader = document.querySelector('#loader');
+
+            if (!gameInstance.progress) {
+                const progressBar = document.querySelector('#loader .progress');
+                if (progressBar) {
+                    progressBar.style.display = 'block';
+                }
+            }
+
+            // Update progress bar width if front bar exists
+            const boxProcess = document.querySelector('#loader .box_process');
+            if (boxProcess) {
+                const clamped = Math.min(Math.max(progress, 0), 1);
+                boxProcess.style.width = (clamped * 100) + '%';
+            }
+
+            // When fully loaded, hide loader
+            if (progress === 1) {
+                loader.style.display = 'none';
+            }
+        }
+
+        var gameInstance = UnityLoader.instantiate(
+            'gameContainer',
+            'Build/GeometryDashLite.json',
+            { onProgress: UnityProgress }
+        );
+    </script>
+</body>
+</html>
